@@ -5,27 +5,33 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Three Sisters Collection Kanchi | Delivery Checker</title>
+
 <style>
 :root {
   --pink: #d85c86;
   --dark: #603849;
   --light: #fff4f7;
 }
+
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: var(--light);
   color: var(--dark);
 }
+
 header {
   background: white;
   padding: 22px 16px;
   text-align: center;
   border-bottom: 1px solid #f3dce5;
 }
+
 header h1 { margin: 0; color: var(--pink); }
 header p { margin-bottom: 0; }
+
 .container {
   max-width: 620px;
   margin: 35px auto;
@@ -34,14 +40,15 @@ header p { margin-bottom: 0; }
   border-radius: 18px;
   box-shadow: 0 5px 25px #60384912;
 }
+
 .language {
   display: flex;
   justify-content: flex-end;
   margin-bottom: 20px;
 }
-button, select {
-  font: inherit;
-}
+
+button, select { font: inherit; }
+
 .language button {
   border: 1px solid var(--pink);
   padding: 9px 15px;
@@ -50,12 +57,15 @@ button, select {
   border-radius: 20px;
   cursor: pointer;
 }
+
 h2 { margin-top: 0; }
+
 label {
   display: block;
   font-weight: bold;
   margin: 18px 0 8px;
 }
+
 select {
   width: 100%;
   padding: 13px;
@@ -63,6 +73,18 @@ select {
   border-radius: 9px;
   background: white;
 }
+
+select:disabled {
+  background: #f8f3f5;
+  cursor: not-allowed;
+}
+
+#status {
+  margin-top: 15px;
+  font-size: 14px;
+  color: #806b74;
+}
+
 #result {
   margin-top: 24px;
   padding: 18px;
@@ -70,12 +92,15 @@ select {
   border-radius: 12px;
   display: none;
 }
+
 .rate {
   display: flex;
   justify-content: space-between;
+  gap: 12px;
   padding: 10px 0;
   border-bottom: 1px solid #efdce3;
 }
+
 .whatsapp {
   display: block;
   text-align: center;
@@ -86,19 +111,31 @@ select {
   text-decoration: none;
   border-radius: 9px;
 }
+
 .note {
   font-size: 13px;
   color: #806b74;
   line-height: 1.6;
   margin-top: 20px;
 }
+
 footer {
   text-align: center;
   padding: 20px;
   font-size: 13px;
 }
+
+@media (max-width: 600px) {
+  .container {
+    margin: 18px 12px;
+    padding: 20px;
+  }
+
+  header h1 { font-size: 23px; }
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -107,32 +144,46 @@ footer {
 </header>
 
 <main class="container">
+
   <div class="language">
     <button onclick="toggleLanguage()" id="langButton">नेपाली</button>
   </div>
 
   <h2 id="heading">Check Your Delivery Charge</h2>
-  <p id="intro">Select your district and area to check the Garuda Express delivery charge.</p>
+
+  <p id="intro">
+    Select your district and area to check the Garuda Express delivery charge.
+  </p>
 
   <label id="districtLabel" for="district">District</label>
+
   <select id="district">
     <option value="">Select district</option>
   </select>
 
   <label id="areaLabel" for="area">Area</label>
+
   <select id="area" disabled>
     <option value="">Select area</option>
   </select>
 
+  <p id="status">Loading delivery rates...</p>
+
   <div id="result"></div>
 
-  <a class="whatsapp" id="whatsapp" href="https://wa.me/" target="_blank">
+  <a class="whatsapp" id="whatsapp"
+     href="https://wa.me/"
+     target="_blank"
+     rel="noopener">
     Ask us on WhatsApp
   </a>
 
   <p class="note" id="note">
-    Rates are based on the supplied Garuda Express pricing list and apply to a 1 kg / one-unit package. Actual charges may vary. Please confirm special requirements with the courier.
+    Rates are based on the supplied Garuda Express pricing list
+    and apply to a 1 kg / one-unit package. Actual charges may vary.
+    Please confirm special requirements with the courier.
   </p>
+
 </main>
 
 <footer>
@@ -140,10 +191,12 @@ footer {
 </footer>
 
 <script>
+
 let language = "en";
 let deliveryData = {};
 
 const translations = {
+
   en: {
     tagline: "Delivery made simple ❤️",
     heading: "Check Your Delivery Charge",
@@ -159,9 +212,13 @@ const translations = {
     deliveryTime: "Estimated delivery time",
     whatsapp: "Ask us on WhatsApp",
     note: "Rates are based on the supplied Garuda Express pricing list and apply to a 1 kg / one-unit package. Actual charges may vary. Please confirm special requirements with the courier.",
+    loading: "Loading delivery rates...",
+    loaded: "Delivery rates loaded successfully.",
+    failed: "Could not load delivery rates. Please refresh or contact us.",
     choose: "Please select a district and area.",
     langButton: "नेपाली"
   },
+
   np: {
     tagline: "तपाईंको डेलिभरी अब सजिलो ❤️",
     heading: "डेलिभरी शुल्क हेर्नुहोस्",
@@ -177,16 +234,159 @@ const translations = {
     deliveryTime: "अनुमानित डेलिभरी समय",
     whatsapp: "हामीलाई WhatsApp गर्नुहोस्",
     note: "दरहरू उपलब्ध गराइएको गरुडा एक्सप्रेसको सूचीमा आधारित छन् र १ केजी / एक प्याकेजका लागि हुन्। वास्तविक शुल्क फरक हुन सक्छ। विशेष आवश्यकताका लागि कुरियरसँग पुष्टि गर्नुहोस्।",
+    loading: "डेलिभरी दर लोड हुँदैछ...",
+    loaded: "डेलिभरी दर सफलतापूर्वक लोड भयो।",
+    failed: "डेलिभरी दर लोड हुन सकेन। कृपया पुनः प्रयास गर्नुहोस्।",
     choose: "कृपया जिल्ला र क्षेत्र छान्नुहोस्।",
     langButton: "English"
   }
+
 };
 
+
+// CSV parser. Handles commas and quoted values.
+function parseCSV(text) {
+
+  const rows = [];
+  let row = [];
+  let value = "";
+  let insideQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+
+    const char = text[i];
+    const next = text[i + 1];
+
+    if (char === '"' && insideQuotes && next === '"') {
+      value += '"';
+      i++;
+    }
+
+    else if (char === '"') {
+      insideQuotes = !insideQuotes;
+    }
+
+    else if (char === ',' && !insideQuotes) {
+      row.push(value);
+      value = "";
+    }
+
+    else if ((char === '\n' || char === '\r') && !insideQuotes) {
+
+      if (char === '\r' && next === '\n') {
+        i++;
+      }
+
+      row.push(value);
+
+      if (row.some(cell => cell.trim() !== "")) {
+        rows.push(row);
+      }
+
+      row = [];
+      value = "";
+    }
+
+    else {
+      value += char;
+    }
+  }
+
+  if (value.length || row.length) {
+    row.push(value);
+
+    if (row.some(cell => cell.trim() !== "")) {
+      rows.push(row);
+    }
+  }
+
+  return rows;
+}
+
+
+// Convert CSV rows into district/area data.
+function convertCSV(text) {
+
+  const rows = parseCSV(text);
+
+  if (rows.length < 2) {
+    throw new Error("CSV file is empty.");
+  }
+
+  const headers = rows[0].map(h =>
+    h.trim().replace(/^\uFEFF/, "").toLowerCase()
+  );
+
+  const required = [
+    "district",
+    "area",
+    "express_npr",
+    "same_day_npr",
+    "next_day_npr",
+    "delivery_time"
+  ];
+
+  for (const column of required) {
+    if (!headers.includes(column)) {
+      throw new Error("Missing CSV column: " + column);
+    }
+  }
+
+  const index = name => headers.indexOf(name);
+
+  function getPrice(value) {
+    const clean = String(value ?? "").trim();
+
+    if (!clean) return null;
+
+    const number = Number(clean);
+
+    return Number.isFinite(number) ? number : null;
+  }
+
+  const result = {};
+
+  for (const row of rows.slice(1)) {
+
+    const district = (row[index("district")] || "").trim();
+    const area = (row[index("area")] || "").trim();
+
+    if (!district || !area) continue;
+
+    if (!result[district]) {
+      result[district] = {};
+    }
+
+    result[district][area] = {
+
+      express: getPrice(row[index("express_npr")]),
+
+      sameDay: getPrice(row[index("same_day_npr")]),
+
+      nextDay: getPrice(row[index("next_day_npr")]),
+
+      time: (row[index("delivery_time")] || "").trim() || null
+
+    };
+  }
+
+  if (!Object.keys(result).length) {
+    throw new Error("No district data found.");
+  }
+
+  return result;
+}
+
+
 function toggleLanguage() {
+
   language = language === "en" ? "np" : "en";
+
   const t = translations[language];
 
-  document.documentElement.lang = language === "np" ? "ne" : "en";
+  document.documentElement.lang =
+    language === "np" ? "ne" : "en";
+
   document.getElementById("tagline").textContent = t.tagline;
   document.getElementById("heading").textContent = t.heading;
   document.getElementById("intro").textContent = t.intro;
@@ -201,48 +401,68 @@ function toggleLanguage() {
   showResult();
 }
 
+
 function fillDistricts() {
+
   const district = document.getElementById("district");
   const selected = district.value;
   const t = translations[language];
 
-  district.innerHTML = `<option value="">${t.selectDistrict}</option>`;
+  district.innerHTML = "";
 
-  Object.keys(deliveryData).sort().forEach(name => {
-    const option = document.createElement("option");
-    option.value = name;
-    option.textContent = name;
-    district.appendChild(option);
-  });
+  district.add(new Option(t.selectDistrict, ""));
+
+  Object.keys(deliveryData)
+    .sort((a, b) => a.localeCompare(b))
+    .forEach(name => {
+
+      district.add(new Option(name, name));
+
+    });
 
   district.value = selected;
 }
 
+
 function fillAreas() {
+
   const district = document.getElementById("district").value;
   const area = document.getElementById("area");
+  const previousArea = area.value;
   const t = translations[language];
 
-  area.innerHTML = `<option value="">${t.selectArea}</option>`;
+  area.innerHTML = "";
+
+  area.add(new Option(t.selectArea, ""));
+
   area.disabled = !district;
 
   if (district && deliveryData[district]) {
-    Object.keys(deliveryData[district]).sort().forEach(name => {
-      const option = document.createElement("option");
-      option.value = name;
-      option.textContent = name;
-      area.appendChild(option);
-    });
+
+    Object.keys(deliveryData[district])
+      .sort((a, b) => a.localeCompare(b))
+      .forEach(name => {
+
+        area.add(new Option(name, name));
+
+      });
+
   }
+
+  area.value = previousArea;
 
   showResult();
 }
 
+
 function showResult() {
+
   const district = document.getElementById("district").value;
   const area = document.getElementById("area").value;
   const result = document.getElementById("result");
   const t = translations[language];
+
+  result.innerHTML = "";
 
   if (!district || !area || !deliveryData[district]?.[area]) {
     result.style.display = "none";
@@ -250,43 +470,105 @@ function showResult() {
   }
 
   const item = deliveryData[district][area];
-  const display = value => value == null ? t.unavailable : "Rs. " + value;
 
-  result.innerHTML = `
-    <h3>${area}, ${district}</h3>
-    <div class="rate"><span>${t.express}</span><strong>${display(item.express)}</strong></div>
-    <div class="rate"><span>${t.sameDay}</span><strong>${display(item.sameDay)}</strong></div>
-    <div class="rate"><span>${t.nextDay}</span><strong>${display(item.nextDay)}</strong></div>
-    ${item.time ? `<p>${t.deliveryTime}: ${item.time}</p>` : ""}
-  `;
+  const display = value =>
+    value == null ? t.unavailable : "Rs. " + value;
+
+  const title = document.createElement("h3");
+  title.textContent = area + ", " + district;
+  result.appendChild(title);
+
+  function addRate(label, value) {
+
+    const line = document.createElement("div");
+    line.className = "rate";
+
+    const name = document.createElement("span");
+    name.textContent = label;
+
+    const price = document.createElement("strong");
+    price.textContent = display(value);
+
+    line.append(name, price);
+    result.appendChild(line);
+  }
+
+  addRate(t.express, item.express);
+  addRate(t.sameDay, item.sameDay);
+  addRate(t.nextDay, item.nextDay);
+
+  if (item.time) {
+
+    const time = document.createElement("p");
+    time.textContent = t.deliveryTime + ": " + item.time;
+
+    result.appendChild(time);
+  }
+
   result.style.display = "block";
 
   const message = language === "np"
+
     ? `नमस्ते, ${district} को ${area} मा डेलिभरी शुल्क पुष्टि गरिदिनुहोस्।`
+
     : `Hello, please confirm the delivery charge for ${area}, ${district}.`;
 
   document.getElementById("whatsapp").href =
     "https://wa.me/?text=" + encodeURIComponent(message);
 }
 
-document.getElementById("district").addEventListener("change", fillAreas);
-document.getElementById("area").addEventListener("change", showResult);
 
-// Load the rate data from the second repository file.
-fetch("./rates.json")
-  .then(response => {
-    if (!response.ok) throw new Error("Could not load rates");
-    return response.json();
-  })
-  .then(data => {
-    deliveryData = data;
-    fillDistricts();
-  })
-  .catch(() => {
-    document.getElementById("result").style.display = "block";
-    document.getElementById("result").textContent =
-      "Delivery rates are being loaded. Please refresh shortly.";
+// Dropdown events.
+document.getElementById("district")
+  .addEventListener("change", () => {
+
+    document.getElementById("area").value = "";
+    fillAreas();
+
   });
+
+document.getElementById("area")
+  .addEventListener("change", showResult);
+
+
+// Load the spreadsheet-derived CSV file.
+async function loadRates() {
+
+  const status = document.getElementById("status");
+  const t = translations[language];
+
+  status.textContent = t.loading;
+
+  try {
+
+    const response = await fetch("./rates.csv");
+
+    if (!response.ok) {
+      throw new Error("Could not find rates.csv. HTTP " + response.status);
+    }
+
+    const csvText = await response.text();
+
+    deliveryData = convertCSV(csvText);
+
+    fillDistricts();
+
+    status.textContent =
+      t.loaded + " " + Object.keys(deliveryData).length + " districts available.";
+
+  }
+
+  catch (error) {
+
+    console.error("Delivery rates error:", error);
+
+    status.textContent = translations[language].failed;
+
+  }
+}
+
+loadRates();
+
 </script>
 
 </body>
