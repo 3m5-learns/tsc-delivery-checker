@@ -21,9 +21,6 @@ header p { margin:6px 0 0; }
 h2 { margin:14px 0 4px; font-size:25px; }
 #intro { margin-top:0; color:var(--muted); }
 label { display:block; font-weight:700; margin:16px 0 6px; }
-select { width:100%; font:inherit; color:var(--dark); padding:13px 44px 13px 16px; border:2px solid var(--rose); border-radius:14px; cursor:pointer; appearance:none; -webkit-appearance:none; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23c94774' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 16px center; }
-select:hover:enabled { border-color:var(--pink); }
-select:disabled { opacity:.55; cursor:not-allowed; }
 #status { font-size:13px; color:var(--muted); }
 #result { display:none; margin-top:20px; padding:20px; background:var(--light); border:1px solid var(--rose); border-radius:20px; }
 #result h3 { margin:0 0 14px; font-size:20px; text-align:center; overflow-wrap:anywhere; }
@@ -44,6 +41,10 @@ footer { text-align:center; padding:8px 16px 28px; font-size:13px; font-weight:7
 button:focus-visible, select:focus-visible, a:focus-visible { outline:3px solid var(--dark); outline-offset:2px; }
 @media (max-width:600px) { .container { margin:16px 12px; padding:20px; } }
 @media (max-width:420px) { .cards { grid-template-columns:1fr; } .card { display:flex; justify-content:space-between; align-items:center; padding:10px 16px; } }
+input { width:100%; font:inherit; color:var(--dark); padding:13px 16px; border:2px solid var(--rose); border-radius:14px; background:#fff; }
+input:focus { border-color:var(--pink); }
+input:disabled { opacity:.55; }
+input:focus-visible { outline:3px solid var(--dark); outline-offset:2px; }
 </style>
 </head>
 
@@ -67,15 +68,13 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline:3px solid 
 
   <label id="districtLabel" for="district">District</label>
 
-  <select id="district">
-    <option value="">Select district</option>
-  </select>
+  <input id="district" list="districtList" autocomplete="off">
+  <datalist id="districtList"></datalist>
 
   <label id="areaLabel" for="area">Area</label>
 
-  <select id="area" disabled>
-    <option value="">Select area</option>
-  </select>
+  <input id="area" list="areaList" autocomplete="off" disabled>
+  <datalist id="areaList"></datalist>
 
   <p id="status" role="status">Loading delivery rates...</p>
 
@@ -121,8 +120,8 @@ const translations = {
     intro: "Select your district and area to check the Garuda Express delivery charge.",
     district: "District",
     area: "Area",
-    selectDistrict: "Select district",
-    selectArea: "Select area",
+    selectDistrict: "Type or select district",
+    selectArea: "Type or select area",
     sameDay: "Same Day",
     nextDay: "Next Day",
     express: "Express",
@@ -144,8 +143,8 @@ const translations = {
     intro: "गरुडा एक्सप्रेसको डेलिभरी शुल्क हेर्न जिल्ला र क्षेत्र छान्नुहोस्।",
     district: "जिल्ला",
     area: "क्षेत्र",
-    selectDistrict: "जिल्ला छान्नुहोस्",
-    selectArea: "क्षेत्र छान्नुहोस्",
+    selectDistrict: "जिल्ला लेख्नुहोस् वा छान्नुहोस्",
+    selectArea: "क्षेत्र लेख्नुहोस् वा छान्नुहोस्",
     sameDay: "सोही दिन",
     nextDay: "अर्को दिन",
     express: "एक्सप्रेस",
@@ -331,32 +330,47 @@ function applyText() {
   showStatus();
 }
 
+// Match typed text to a real name, ignoring capitals and extra spaces.
+const clean = s => s.trim().replace(/\s+/g, " ").toLowerCase();
+
+function findDistrict() {
+  const typed = clean($("district").value);
+  return Object.keys(deliveryData).find(n =>
+    [n, districtNepali[n] || n, districtNepali[n] + " (" + n + ")"].some(x => clean(x) === typed)) || "";
+}
+
+function findArea() {
+  const typed = clean($("area").value);
+  return Object.keys(deliveryData[findDistrict()] || {}).find(n => clean(n) === typed) || "";
+}
+
+function fillList(id, names, label) {
+  $(id).innerHTML = "";
+  names.sort((a, b) => a.localeCompare(b)).forEach(n => {
+    const option = document.createElement("option");
+    option.value = label(n);
+    $(id).appendChild(option);
+  });
+}
+
 function fillDistricts() {
-  const select = $("district");
-  const selected = select.value;
-  select.innerHTML = "";
-  select.add(new Option(translations[language].selectDistrict, ""));
-  Object.keys(deliveryData).sort((a, b) => a.localeCompare(b))
-    .forEach(name => select.add(new Option(districtName(name), name)));
-  select.value = selected;
+  const found = findDistrict();
+  $("district").placeholder = translations[language].selectDistrict;
+  fillList("districtList", Object.keys(deliveryData), districtName);
+  if (found) $("district").value = districtName(found);
 }
 
 function fillAreas() {
-  const district = $("district").value;
-  const select = $("area");
-  const previous = select.value;
-  select.innerHTML = "";
-  select.add(new Option(translations[language].selectArea, ""));
-  select.disabled = !district;
-  Object.keys(deliveryData[district] || {}).sort((a, b) => a.localeCompare(b))
-    .forEach(name => select.add(new Option(name, name)));
-  select.value = deliveryData[district]?.[previous] ? previous : "";
+  const district = findDistrict();
+  $("area").placeholder = translations[language].selectArea;
+  $("area").disabled = !district;
+  fillList("areaList", Object.keys(deliveryData[district] || {}), n => n);
   showResult();
 }
 
 function showResult() {
-  const district = $("district").value;
-  const area = $("area").value;
+  const district = findDistrict();
+  const area = findArea();
   const result = $("result");
   const button = $("whatsapp");
   const t = translations[language];
@@ -423,8 +437,21 @@ function toggleLanguage() {
   fillAreas();
 }
 
-$("district").addEventListener("change", () => { $("area").value = ""; fillAreas(); });
-$("area").addEventListener("change", showResult);
+let currentDistrict = "";
+$("district").addEventListener("input", () => {
+  const found = findDistrict();
+  if (found !== currentDistrict) { currentDistrict = found; $("area").value = ""; fillAreas(); }
+});
+$("area").addEventListener("input", showResult);
+for (const id of ["district", "area"]) {
+  $(id).addEventListener("focus", e => e.target.select());
+  $(id).addEventListener("change", e => {
+    const found = id === "district" ? findDistrict() : findArea();
+    if (loadState !== "loaded") return;
+    if (e.target.value && !found) $("status").textContent = language === "np" ? "फेला परेन। सूचीबाट छान्नुहोस्।" : "No match. Please pick from the list.";
+    else showStatus();
+  });
+}
 
 async function loadRates() {
   try {
@@ -433,6 +460,7 @@ async function loadRates() {
     deliveryData = convertCSV(await response.text());
     loadState = "loaded";
     fillDistricts();
+    fillAreas();
   } catch (error) {
     console.error("Delivery rates error:", error);
     loadState = "failed";
