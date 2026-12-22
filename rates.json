@@ -1,0 +1,126 @@
+
+from html.parser import HTMLParser
+from urllib.request import Request, urlopen
+import json
+import re
+
+URL = "https://www.thegarudaexpress.com/pricing"
+
+class PricingParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.district = None
+        self.in_heading = False
+        self.in_table = False
+        self.in_row = False
+        self.in_cell = False
+        self.cell = ""
+        self.row = []
+        self.rows = []
+        self.data = {}
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("h2", "h3"):
+            self.in_heading = True
+            self.heading = ""
+
+        if tag == "table":
+            self.in_table = True
+            self.rows = []
+
+        if self.in_table and tag == "tr":
+            self.in_row = True
+            self.row = []
+
+        if self.in_row and tag in ("td", "th"):
+            self.in_cell = True
+            self.cell = ""
+
+    def handle_data(self, data):
+        if self.in_heading:
+            self.heading += data
+        if self.in_cell:
+            self.cell += data
+
+    def handle_endtag(self, tag):
+        if tag in ("h2", "h3") and self.in_heading:
+            heading = self.heading.strip()
+            if heading and heading.lower() not in (
+                "delivery pricing", "pricing"
+            ):
+                self.district = heading
+            self.in_heading = False
+
+        if tag in ("td", "th") and self.in_cell:
+            self.row.append(self.cell.strip())
+            self.in_cell = False
+
+        if tag == "tr" and self.in_row:
+            if self.row:
+                self.rows.append(self.row)
+            self.in_row = False
+
+        if tag == "table" and self.in_table:
+            self.save_table()
+            self.in_table = False
+
+    def save_table(self):
+        if not self.district:
+            return
+
+        for row in self.rows:
+            if len(row) < 4:
+                continue
+
+            if row[0].strip().lower() == "area":
+                continue
+
+            area = re.sub(r"\s+", " ", row[0]).strip()
+            area = area.replace("\u200b", "").strip()
+
+            if not area:
+                continue
+
+            def price(value):
+                match = re.search(r"(\d+(?:\.\d+)?)", value)
+                return float(match.group(1)) if match else None
+
+            express = price(row[1])
+            same_day = price(row[2])
+            next_day = price(row[3])
+            delivery_time = row[4].strip() if len(row) > 4 else ""
+
+            self.data.setdefault(self.district, {})[area] = {
+                "express": express,
+                "sameDay": same_day,
+                "nextDay": next_day,
+                "time": delivery_time or None
+            }
+
+request = Request(
+    URL,
+    headers={"User-Agent": "Mozilla/5.0"}
+)
+
+print("Fetching Garuda Express pricing...")
+
+with urlopen(request, timeout=30) as response:
+    html = response.read().decode("utf-8", errors="replace")
+
+parser = PricingParser()
+parser.feed(html)
+
+if not parser.data:
+    raise SystemExit(
+        "No pricing data found. The website structure may have changed."
+    )
+
+with open("rates.json", "w", encoding="utf-8") as file:
+    json.dump(parser.data, file, ensure_ascii=False, indent=2)
+
+area_count = sum(len(areas) for areas in parser.data.values())
+
+print("\nSUCCESS!")
+print("Districts:", len(parser.data))
+print("Areas:", area_count)
+print("Created: rates.json")
