@@ -81,7 +81,7 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline:3px solid 
 
   <div id="result" aria-live="polite"></div>
 
-  <a class="whatsapp" id="whatsapp" target="_blank" rel="noopener" hidden>Ask us on WhatsApp</a>
+  <a class="whatsapp" id="whatsapp" target="_blank" rel="noopener" href="https://wa.me/message/GIASJXDYRHRKI1">Ask us on WhatsApp</a>
 
   <p class="note" id="note"></p>
 
@@ -99,10 +99,11 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline:3px solid 
 </footer>
 
 <script>
-// ==== PUT YOUR BUSINESS WHATSAPP NUMBER HERE ====
-// Country code + number, digits only. Example format: 97798XXXXXXXX
-const WHATSAPP_NUMBER = "https://wa.me/message/GIASJXDYRHRKI1";
-// ================================================
+// ==== PUT YOUR WHATSAPP BUSINESS LINK OR NUMBER HERE ====
+// Link example:   "https://wa.me/message/XXXXXXXX"
+// Number example: "97798XXXXXXXX"
+const WHATSAPP = "https://wa.me/message/GIASJXDYRHRKI1";
+// ========================================================
 
 const BUSINESS = "Three Sisters Collection Kanchi";
 let language = "en";
@@ -115,7 +116,7 @@ const translations = {
 
   en: {
     serviceTitle: "Garuda Express service", hours: "Sunday–Friday, 9 AM–8 PM", inside: "Inside Valley", outside: "Outside Valley",
-    nextNote: "Next Day packages may take 1–4 working days.", noNumber: "Contact on Whatsapp to order.", noRates: "No delivery price is listed for this area. Please ask us.",
+    nextNote: "Next Day packages may take 1–4 working days.", noNumber: "WhatsApp number is not set yet.", noRates: "No delivery price is listed for this area. Please ask us.",
     heading: "Check Your Delivery Charge",
     intro: "Select your district and area to check the Garuda Express delivery charge.",
     district: "District",
@@ -363,8 +364,12 @@ function showResult() {
 
   result.innerHTML = "";
   result.style.display = item ? "block" : "none";
-  button.hidden = !item;
-  if (!item) return;
+  if (!item) {
+    button.onclick = null;
+    button.href = WHATSAPP;
+    button.textContent = t.whatsapp;
+    return;
+  }
 
   const add = (parent, tag, text, cls) => {
     const el = document.createElement(tag);
@@ -395,9 +400,15 @@ function showResult() {
     t.deliveryTime + ": " + timeText(item.time)
   ].join("\n");
 
-  const number = WHATSAPP_NUMBER.replace(/\D/g, "");
-  if (number) {
-    button.href = "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
+  const value = WHATSAPP.trim();
+  button.onclick = null;
+  if (value.includes("/message/")) {
+    // Business short links cannot pre-fill a message, so copy it for the customer to paste.
+    button.href = value.startsWith("http") ? value : "https://" + value;
+    button.textContent = language === "np" ? "विवरण कपी गरी WhatsApp खोल्नुहोस् (च्याटमा paste गर्नुहोस्)" : "Copy details and open WhatsApp (paste in chat)";
+    button.onclick = () => { navigator.clipboard?.writeText(message).catch(() => {}); };
+  } else if (value.replace(/\D/g, "")) {
+    button.href = "https://wa.me/" + value.replace(/\D/g, "") + "?text=" + encodeURIComponent(message);
     button.textContent = t.whatsapp;
   } else {
     button.removeAttribute("href");
@@ -430,6 +441,7 @@ async function loadRates() {
 }
 
 applyText();
+showResult();
 loadRates();
 </script>
 
