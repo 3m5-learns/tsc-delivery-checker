@@ -1,0 +1,293 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Three Sisters Collection Kanchi | Delivery Checker</title>
+<style>
+:root {
+  --pink: #d85c86;
+  --dark: #603849;
+  --light: #fff4f7;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--light);
+  color: var(--dark);
+}
+header {
+  background: white;
+  padding: 22px 16px;
+  text-align: center;
+  border-bottom: 1px solid #f3dce5;
+}
+header h1 { margin: 0; color: var(--pink); }
+header p { margin-bottom: 0; }
+.container {
+  max-width: 620px;
+  margin: 35px auto;
+  padding: 25px;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 5px 25px #60384912;
+}
+.language {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+button, select {
+  font: inherit;
+}
+.language button {
+  border: 1px solid var(--pink);
+  padding: 9px 15px;
+  background: white;
+  color: var(--pink);
+  border-radius: 20px;
+  cursor: pointer;
+}
+h2 { margin-top: 0; }
+label {
+  display: block;
+  font-weight: bold;
+  margin: 18px 0 8px;
+}
+select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #e8cbd6;
+  border-radius: 9px;
+  background: white;
+}
+#result {
+  margin-top: 24px;
+  padding: 18px;
+  background: #fff4f7;
+  border-radius: 12px;
+  display: none;
+}
+.rate {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #efdce3;
+}
+.whatsapp {
+  display: block;
+  text-align: center;
+  background: #258b55;
+  color: white;
+  padding: 14px;
+  margin-top: 20px;
+  text-decoration: none;
+  border-radius: 9px;
+}
+.note {
+  font-size: 13px;
+  color: #806b74;
+  line-height: 1.6;
+  margin-top: 20px;
+}
+footer {
+  text-align: center;
+  padding: 20px;
+  font-size: 13px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Three Sisters Collection Kanchi</h1>
+  <p id="tagline">Delivery made simple ❤️</p>
+</header>
+
+<main class="container">
+  <div class="language">
+    <button onclick="toggleLanguage()" id="langButton">नेपाली</button>
+  </div>
+
+  <h2 id="heading">Check Your Delivery Charge</h2>
+  <p id="intro">Select your district and area to check the Garuda Express delivery charge.</p>
+
+  <label id="districtLabel" for="district">District</label>
+  <select id="district">
+    <option value="">Select district</option>
+  </select>
+
+  <label id="areaLabel" for="area">Area</label>
+  <select id="area" disabled>
+    <option value="">Select area</option>
+  </select>
+
+  <div id="result"></div>
+
+  <a class="whatsapp" id="whatsapp" href="https://wa.me/" target="_blank">
+    Ask us on WhatsApp
+  </a>
+
+  <p class="note" id="note">
+    Rates are based on the supplied Garuda Express pricing list and apply to a 1 kg / one-unit package. Actual charges may vary. Please confirm special requirements with the courier.
+  </p>
+</main>
+
+<footer>
+  Three Sisters Collection Kanchi
+</footer>
+
+<script>
+let language = "en";
+let deliveryData = {};
+
+const translations = {
+  en: {
+    tagline: "Delivery made simple ❤️",
+    heading: "Check Your Delivery Charge",
+    intro: "Select your district and area to check the Garuda Express delivery charge.",
+    district: "District",
+    area: "Area",
+    selectDistrict: "Select district",
+    selectArea: "Select area",
+    sameDay: "Same Day",
+    nextDay: "Next Day",
+    express: "Express",
+    unavailable: "Not listed",
+    deliveryTime: "Estimated delivery time",
+    whatsapp: "Ask us on WhatsApp",
+    note: "Rates are based on the supplied Garuda Express pricing list and apply to a 1 kg / one-unit package. Actual charges may vary. Please confirm special requirements with the courier.",
+    choose: "Please select a district and area.",
+    langButton: "नेपाली"
+  },
+  np: {
+    tagline: "तपाईंको डेलिभरी अब सजिलो ❤️",
+    heading: "डेलिभरी शुल्क हेर्नुहोस्",
+    intro: "गरुडा एक्सप्रेसको डेलिभरी शुल्क हेर्न जिल्ला र क्षेत्र छान्नुहोस्।",
+    district: "जिल्ला",
+    area: "क्षेत्र",
+    selectDistrict: "जिल्ला छान्नुहोस्",
+    selectArea: "क्षेत्र छान्नुहोस्",
+    sameDay: "सोही दिन",
+    nextDay: "अर्को दिन",
+    express: "एक्सप्रेस",
+    unavailable: "दर उल्लेख छैन",
+    deliveryTime: "अनुमानित डेलिभरी समय",
+    whatsapp: "हामीलाई WhatsApp गर्नुहोस्",
+    note: "दरहरू उपलब्ध गराइएको गरुडा एक्सप्रेसको सूचीमा आधारित छन् र १ केजी / एक प्याकेजका लागि हुन्। वास्तविक शुल्क फरक हुन सक्छ। विशेष आवश्यकताका लागि कुरियरसँग पुष्टि गर्नुहोस्।",
+    choose: "कृपया जिल्ला र क्षेत्र छान्नुहोस्।",
+    langButton: "English"
+  }
+};
+
+function toggleLanguage() {
+  language = language === "en" ? "np" : "en";
+  const t = translations[language];
+
+  document.documentElement.lang = language === "np" ? "ne" : "en";
+  document.getElementById("tagline").textContent = t.tagline;
+  document.getElementById("heading").textContent = t.heading;
+  document.getElementById("intro").textContent = t.intro;
+  document.getElementById("districtLabel").textContent = t.district;
+  document.getElementById("areaLabel").textContent = t.area;
+  document.getElementById("note").textContent = t.note;
+  document.getElementById("langButton").textContent = t.langButton;
+  document.getElementById("whatsapp").textContent = t.whatsapp;
+
+  fillDistricts();
+  fillAreas();
+  showResult();
+}
+
+function fillDistricts() {
+  const district = document.getElementById("district");
+  const selected = district.value;
+  const t = translations[language];
+
+  district.innerHTML = `<option value="">${t.selectDistrict}</option>`;
+
+  Object.keys(deliveryData).sort().forEach(name => {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    district.appendChild(option);
+  });
+
+  district.value = selected;
+}
+
+function fillAreas() {
+  const district = document.getElementById("district").value;
+  const area = document.getElementById("area");
+  const t = translations[language];
+
+  area.innerHTML = `<option value="">${t.selectArea}</option>`;
+  area.disabled = !district;
+
+  if (district && deliveryData[district]) {
+    Object.keys(deliveryData[district]).sort().forEach(name => {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      area.appendChild(option);
+    });
+  }
+
+  showResult();
+}
+
+function showResult() {
+  const district = document.getElementById("district").value;
+  const area = document.getElementById("area").value;
+  const result = document.getElementById("result");
+  const t = translations[language];
+
+  if (!district || !area || !deliveryData[district]?.[area]) {
+    result.style.display = "none";
+    return;
+  }
+
+  const item = deliveryData[district][area];
+  const display = value => value == null ? t.unavailable : "Rs. " + value;
+
+  result.innerHTML = `
+    <h3>${area}, ${district}</h3>
+    <div class="rate"><span>${t.express}</span><strong>${display(item.express)}</strong></div>
+    <div class="rate"><span>${t.sameDay}</span><strong>${display(item.sameDay)}</strong></div>
+    <div class="rate"><span>${t.nextDay}</span><strong>${display(item.nextDay)}</strong></div>
+    ${item.time ? `<p>${t.deliveryTime}: ${item.time}</p>` : ""}
+  `;
+  result.style.display = "block";
+
+  const message = language === "np"
+    ? `नमस्ते, ${district} को ${area} मा डेलिभरी शुल्क पुष्टि गरिदिनुहोस्।`
+    : `Hello, please confirm the delivery charge for ${area}, ${district}.`;
+
+  document.getElementById("whatsapp").href =
+    "https://wa.me/?text=" + encodeURIComponent(message);
+}
+
+document.getElementById("district").addEventListener("change", fillAreas);
+document.getElementById("area").addEventListener("change", showResult);
+
+// Load the rate data from the second repository file.
+fetch("./rates.json")
+  .then(response => {
+    if (!response.ok) throw new Error("Could not load rates");
+    return response.json();
+  })
+  .then(data => {
+    deliveryData = data;
+    fillDistricts();
+  })
+  .catch(() => {
+    document.getElementById("result").style.display = "block";
+    document.getElementById("result").textContent =
+      "Delivery rates are being loaded. Please refresh shortly.";
+  });
+</script>
+
+</body>
+</html>
